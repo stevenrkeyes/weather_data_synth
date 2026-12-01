@@ -3,6 +3,8 @@ import numpy as np
 import openmeteo_requests
 import requests_cache
 import sounddevice as sd
+import threading
+import time
 from matplotlib import pyplot as plt
 from pynput import keyboard
 from scipy import signal
@@ -87,10 +89,12 @@ def audio_callback(outdata, frame_count, time_data, status):
     for i in reversed(finished_indices):
         active_notes.pop(i)
 
-# Continuously add audio clips to the output stream
-try:
+audio_player_stop_event = threading.Event()
+
+def audio_player_loop():
+    # Continuously add audio clips to the output stream
     with sd.OutputStream(samplerate=sample_rate_hz, channels=1, callback=audio_callback):
-        while True:
+        while not audio_player_stop_event.is_set():
             try:
                 keypress = key_queue.get(timeout=0.05)
             except queue.Empty:
@@ -98,5 +102,15 @@ try:
             key = getattr(keypress, 'char', None)
             if key in list(key_to_note_index.keys()):
                 active_notes.append({"samples": note_waveforms[key_to_note_index[key]], "sample_index": 0})
-except KeyboardInterrupt:
-    pass
+
+audio_player_thread = threading.Thread(target=audio_player_loop, daemon=True)
+audio_player_thread.start()
+
+while True:
+    try:
+        time.sleep(0.01)
+    except KeyboardInterrupt:
+        break
+
+audio_player_stop_event.set()
+audio_player_thread.join()

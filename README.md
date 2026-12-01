@@ -11,7 +11,7 @@ pipenv install
 ## Usage
 
 ```bash
-pipenv run python play_sound.py
+pipenv run python run_synth.py
 ```
 
 ## License

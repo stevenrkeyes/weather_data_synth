@@ -39,6 +39,10 @@ for index in range(len(data)):
 # Remove DC
 data = data - np.mean(data)
 
+# Normalize and scale
+amplitude = 0.2
+data = data * amplitude / np.max(np.abs(data))
+
 sample_rate_hz = 44100
 
 def synthesize_audio(new_frequency_hz):
@@ -87,8 +91,9 @@ def audio_callback(outdata, frame_count, time_data, status):
 with sd.OutputStream(samplerate=sample_rate_hz, channels=1, callback=audio_callback):
     while True:
         try:
-            key = key_queue.get(timeout=0.05).char
+            keypress = key_queue.get(timeout=0.05)
         except queue.Empty:
             continue
+        key = getattr(keypress, 'char', None)
         if key in list(key_to_note_index.keys()):
             active_notes.append({"samples": note_waveforms[key_to_note_index[key]], "sample_index": 0})

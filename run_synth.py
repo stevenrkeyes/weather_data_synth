@@ -67,14 +67,28 @@ def on_press(key):
 listener = keyboard.Listener(on_press=on_press)
 listener.start()
 
-while True:
-    try:   
-        key = key_queue.get(timeout=0.05).char
-        key_queue.task_done()
-    except queue.Empty:
-        continue
-    if key in list(key_to_note_index.keys()):
-        note_index = key_to_note_index[key]
-        note_waveform = note_waveforms[note_index]
-        sd.play(note_waveform, sample_rate_hz)
-        sd.wait()
+active_notes = []
+
+def audio_callback(outdata, frame_count, time_data, status):
+    outdata.fill(0)
+    finished_indices = []
+    for i, note in enumerate(active_notes):
+        # get the next chunk of audio for the given note
+        chunk = note["samples"][note["sample_index"]: note["sample_index"] + frame_count]
+        # reshape into [[...]]
+        outdata[:len(chunk)] += chunk.reshape(-1, 1)
+        note["sample_index"] += len(chunk)
+        if note["sample_index"] >= len(note["samples"]):
+            finished_indices.append(i)
+    for i in reversed(finished_indices):
+        active_notes.pop(i)
+
+# Continuously add audio clips to the output stream
+with sd.OutputStream(samplerate=sample_rate_hz, channels=1, callback=audio_callback):
+    while True:
+        try:
+            key = key_queue.get(timeout=0.05).char
+        except queue.Empty:
+            continue
+        if key in list(key_to_note_index.keys()):
+            active_notes.append({"samples": note_waveforms[key_to_note_index[key]], "sample_index": 0})

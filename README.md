@@ -4,6 +4,14 @@ This project is a synthesizer that uses weather data as the waveform for the syn
 
 ## Setup
 
+(just required for linux; mac/windows should already have support)
+
+```bash
+sudo apt install libportaudio2
+```
+
+Then,
+
 ```bash
 pipenv install
 ```

@@ -1,0 +1,83 @@
+import queue
+import numpy as np
+import openmeteo_requests
+import requests_cache
+import sounddevice as sd
+from matplotlib import pyplot as plt
+from pynput import keyboard
+from scipy import signal
+
+cache_session = requests_cache.CachedSession('.cache', expire_after=3600)
+openmeteo_client = openmeteo_requests.Client(session=cache_session)
+url = "https://archive-api.open-meteo.com/v1/archive"
+
+
+def get_weather_data(latitude, longitude, year):
+    params = {
+        "latitude": latitude,
+        "longitude": longitude,
+        "start_date": f"{year}-01-01",
+        "end_date": f"{year}-12-31",
+        "hourly": ["temperature_2m"],
+    }
+
+    responses = openmeteo_client.weather_api(url, params=params)
+
+    return responses[0].Hourly().Variables(0).ValuesAsNumpy().copy()
+
+
+# new york city
+latitude = 40.7128
+longitude = -74.0060
+data = get_weather_data(latitude, longitude, 2025)
+#plt.plot(data)
+#plt.show()
+
+# get slightly more data and do slight filtering?
+# Deskew so that the waveform can be looped without jumps
+yearly_delta = data[-1] - data[0]
+for index in range(len(data)):
+    data[index] = data[index] - yearly_delta * index / len(data)
+
+# Remove DC
+data = data - np.mean(data)
+
+sample_rate_hz = 44100
+
+def synthesize_audio(new_frequency_hz):
+    sample_rate_hz_to_get_new_frequency = (new_frequency_hz*len(data))
+
+    # Use fourier resampling to go from sample_rate_hz_to_get_new_frequency to sample_rate_hz
+    target_num_samples = int(len(data) * sample_rate_hz / sample_rate_hz_to_get_new_frequency)
+    resampled_data = signal.resample(data, target_num_samples)
+    cycles = int(50 * new_frequency_hz / 220)
+    return np.concatenate([resampled_data]*cycles)
+
+
+key_to_note_index = {'a': 0, 's': 1, 'd': 2, 'f': 3, 'g': 4, 'h': 5, 'j': 6, 'k': 7, 'l': 8, 'z': 9, 'x': 10, 'c': 11, 'v': 12, 'b': 13, 'n': 14, 'm': 15}
+note_frequencies_hz = [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.26, 698.46, 783.99, 880.00]
+
+note_waveforms = []
+for note_frequency_hz in note_frequencies_hz:
+    note_waveforms.append(synthesize_audio(note_frequency_hz))
+
+key_queue = queue.Queue()
+
+def on_press(key):
+    print(key)
+    key_queue.put(key)
+
+listener = keyboard.Listener(on_press=on_press)
+listener.start()
+
+while True:
+    try:   
+        key = key_queue.get(timeout=0.05).char
+        key_queue.task_done()
+    except queue.Empty:
+        continue
+    if key in list(key_to_note_index.keys()):
+        note_index = key_to_note_index[key]
+        note_waveform = note_waveforms[note_index]
+        sd.play(note_waveform, sample_rate_hz)
+        sd.wait()

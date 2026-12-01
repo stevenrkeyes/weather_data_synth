@@ -1,10 +1,10 @@
 # Weather Data Synth
 
-This project is a synthesizer that uses weather data as the waveform for the synthesizer. Pick some coordinates and then use the computer keyboard as a musical keyboard. Have fun!
+This project is a synthesizer that uses the year's weather data as the waveform for the synthesizer. Pick some coordinates and then use the computer keyboard as a musical keyboard. Have fun!
 
 ## Setup
 
-(just required for linux; mac/windows should already have support)
+(Just required for linux; mac/windows should already have support)
 
 ```bash
 sudo apt install libportaudio2

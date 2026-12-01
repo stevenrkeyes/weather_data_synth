@@ -30,10 +30,7 @@ def get_weather_data(latitude, longitude, year):
 latitude = 40.7128
 longitude = -74.0060
 data = get_weather_data(latitude, longitude, 2025)
-#plt.plot(data)
-#plt.show()
 
-# get slightly more data and do slight filtering?
 # Deskew so that the waveform can be looped without jumps
 yearly_delta = data[-1] - data[0]
 for index in range(len(data)):

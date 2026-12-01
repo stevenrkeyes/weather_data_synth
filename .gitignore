@@ -1,0 +1,8 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Project cache (requests-cache)
+.cache
+.cache.sqlite
+.cache.sqlite-*

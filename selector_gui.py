@@ -29,7 +29,6 @@ def _x_y_to_lat_long(x, y, center, bounding_radius, center_longitude_degrees):
     # keep within +/-180 degrees
     long = (long + 180) % 360 - 180
 
-    print(lat, long)
     return (lat, long)
 
 def run_gui():

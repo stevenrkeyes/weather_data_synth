@@ -9,12 +9,13 @@ import weather_audio
 def _crop_to_circle(x, y, center, bounding_radius):
     # get the polar coordinates
     theta = np.arctan2(y - center[1], x - center[0])
-    r = np.sqrt((x - center[0])**2 + (y - center[1])**2)
+    r = np.sqrt((x - center[0]) ** 2 + (y - center[1]) ** 2)
     # check if it's outside the circle
     if r > bounding_radius:
         x = center[0] + bounding_radius * np.cos(theta)
         y = center[1] + bounding_radius * np.sin(theta)
     return (x, y)
+
 
 def _x_y_to_lat_long(x, y, center, bounding_radius, center_longitude_degrees):
     lat = np.arcsin((center[1] - y) / bounding_radius)
@@ -31,6 +32,7 @@ def _x_y_to_lat_long(x, y, center, bounding_radius, center_longitude_degrees):
 
     return (lat, long)
 
+
 def run_gui():
     root_window = tk.Tk()
     root_window.title("Weather Data Synth")
@@ -46,7 +48,6 @@ def run_gui():
     globe_label = tk.Label(root_window)
     globe_label.pack()
 
-
     def set_globe_image(rotation_index, coords=None):
         column_index = (rotation_index % 20) * 32
         row_index = (rotation_index // 20) * 32
@@ -60,15 +61,23 @@ def run_gui():
             globe_image_overlay.line((0, y, GLOBE_SIZE, y), fill="white", width=2)
             BOX_WIDTH = 10
             HALF_WIDTH = BOX_WIDTH / 2
-            globe_image_overlay.line((x - HALF_WIDTH, y - HALF_WIDTH, x + HALF_WIDTH, y - HALF_WIDTH), fill="white", width=2)
-            globe_image_overlay.line((x - HALF_WIDTH, y + HALF_WIDTH, x + HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2)
-            globe_image_overlay.line((x - HALF_WIDTH, y - HALF_WIDTH, x - HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2)
-            globe_image_overlay.line((x + HALF_WIDTH, y - HALF_WIDTH, x + HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2)
+            globe_image_overlay.line(
+                (x - HALF_WIDTH, y - HALF_WIDTH, x + HALF_WIDTH, y - HALF_WIDTH), fill="white", width=2
+            )
+            globe_image_overlay.line(
+                (x - HALF_WIDTH, y + HALF_WIDTH, x + HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2
+            )
+            globe_image_overlay.line(
+                (x - HALF_WIDTH, y - HALF_WIDTH, x - HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2
+            )
+            globe_image_overlay.line(
+                (x + HALF_WIDTH, y - HALF_WIDTH, x + HALF_WIDTH, y + HALF_WIDTH), fill="white", width=2
+            )
         globe_image = ImageTk.PhotoImage(globe_image_resized)
         globe_label.config(image=globe_image)
         # keep a reference to the image to prevent it from being garbage collected
         globe_label.image = globe_image
-    
+
     set_globe_image(rotation_index)
 
     def click_globe(event):
@@ -77,8 +86,8 @@ def run_gui():
         y = event.y
 
         # crop the coordinates to a circle with radius ACTUAL_RADIUS
-        ACTUAL_RADIUS = int(((15.0/16.0) * GLOBE_SIZE / 2))
-        GLOBE_CENTER = (GLOBE_SIZE/2, GLOBE_SIZE/2)
+        ACTUAL_RADIUS = int((15.0 / 16.0) * GLOBE_SIZE / 2)
+        GLOBE_CENTER = (GLOBE_SIZE / 2, GLOBE_SIZE / 2)
         (x, y) = _crop_to_circle(x, y, GLOBE_CENTER, ACTUAL_RADIUS)
 
         set_globe_image(rotation_index, (x, y))
@@ -105,7 +114,7 @@ def run_gui():
 
     def rotate_globe_right():
         rotate_globe("right")
-    
+
     buttons = tk.Frame(root_window)
     buttons.pack()
 

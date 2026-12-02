@@ -7,7 +7,7 @@ This project is a synthesizer that uses the year's weather data as the waveform 
 (Just required for linux; mac/windows should already have support)
 
 ```bash
-sudo apt install libportaudio2
+sudo apt install libportaudio2 python3-tk
 ```
 
 Then,

@@ -199,6 +199,8 @@ def run_gui():
         center_longitude_degrees = -105 + rotation_index * 360 / 40
         lat, long = _x_y_to_lat_long(x, y, GLOBE_CENTER, ACTUAL_RADIUS, center_longitude_degrees)
 
+        set_waveforms(lat, long)
+
     # capture left clicks on the globe
     globe_label.bind("<Button-1>", click_globe)
 

@@ -24,4 +24,6 @@ pipenv run python run_synth.py
 
 ## License
 
-MIT license, except weather data is by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+MIT license, except for:
+ - weather data is by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
+ - planet images are by Anto80 @elbloco80 from [here](http://anto80.itch.io/pixelart-planets-free), see license there
